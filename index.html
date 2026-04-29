@@ -235,11 +235,10 @@ footer {
 
 <!-- HERO -->
 <div class="hero">
-  <div class="hero-tag">XXX 2026 · NLP</div>
+  <div class="hero-tag">XXX 2026</div>
   <h1>Intent-<strong>Aligned</strong><br/>Clustering</h1>
   <div class="hero-venue">Empirical Methods in Natural Language Processing</div>
   <div class="authors">Kuan-Chih Wang &nbsp;·&nbsp; Chao-Ting Chen  &nbsp;·&nbsp; Hen-Hsen Huang</div>
-  <div class="affil">GNITOAHC · 2025</div>
   <div class="btn-group">
     <a href="https://drive.google.com/file/d/1uwq5WUSDUBPusJDqkUsVndXqmHVCcaiT/view?usp=sharing" target="_blank" class="btn btn-primary">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
@@ -399,7 +398,7 @@ footer {
   <div class="container">
     <div class="sec-label">Evaluation</div>
     <div class="sec-title">LLM-as-a-Judge Rubric</div>
-    <p>We introduce an automated evaluation protocol using an LLM judge that scores clustering quality across five orthogonal dimensions.</p>
+    <p>We introduce an automated evaluation protocol using an LLM judge that scores clustering quality across five dimensions. Dimension A captures two intertwined qualities: alignment with the stated goal and the ability to discover latent categories beyond the given examples.</p>
 
     <table class="rubric-table">
       <thead>
@@ -408,8 +407,8 @@ footer {
       <tbody>
         <tr>
           <td>A</td>
-          <td>Intent Alignment</td>
-          <td>Do clusters reflect the user-provided intent?</td>
+          <td>Intent Alignment &amp; Discovery</td>
+          <td>Do clusters reflect the stated goal (categories, count, size) and surface latent categories beyond the given examples?</td>
           <td><div class="score-pills" data-score="4"><span class="score-pill fill">0</span><span class="score-pill fill">1</span><span class="score-pill fill">2</span><span class="score-pill fill">3</span><span class="score-pill fill">4</span><span class="score-pill">5</span></div></td>
         </tr>
         <tr>
