@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Intent-Aligned Clustering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #1a1a2e;
+  --ink-2: #3d3d5c;
+  --ink-3: #7070a0;
+  --accent: #4a5fa8;
+  --accent-light: #eef1fa;
+  --accent-mid: #c8d0ef;
+  --rule: #e0e0ec;
+  --bg: #ffffff;
+  --bg-off: #f8f8fc;
+  --serif: 'Crimson Pro', Georgia, serif;
+  --sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: var(--sans); color: var(--ink); background: var(--bg); font-size: 16px; line-height: 1.65; }
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2rem; height: 52px;
+}
+.nav-brand { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; color: var(--accent); letter-spacing: 0.01em; }
+.nav-links { display: flex; gap: 1.6rem; }
+.nav-links a { font-size: 0.82rem; font-weight: 500; color: var(--ink-2); text-decoration: none; letter-spacing: 0.02em; text-transform: uppercase; }
+.nav-links a:hover { color: var(--accent); }
+
+/* HERO */
+.hero {
+  padding: 5rem 2rem 4rem;
+  text-align: center;
+  border-bottom: 1px solid var(--rule);
+  max-width: 860px; margin: 0 auto;
+}
+.hero-tag {
+  display: inline-block;
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent); border: 1px solid var(--accent-mid);
+  padding: 0.3rem 0.9rem; border-radius: 2rem; margin-bottom: 1.8rem;
+  background: var(--accent-light);
+}
+.hero h1 {
+  font-family: var(--serif); font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-weight: 300; color: var(--ink); line-height: 1.18; margin-bottom: 0.5rem;
+  letter-spacing: -0.01em;
+}
+.hero h1 strong { font-weight: 600; color: var(--accent); }
+.hero-venue { font-size: 0.85rem; color: var(--ink-3); margin-bottom: 2rem; letter-spacing: 0.03em; }
+.authors { font-size: 1.05rem; color: var(--ink-2); margin-bottom: 0.4rem; }
+.affil { font-size: 0.85rem; color: var(--ink-3); margin-bottom: 2.4rem; }
+.btn-group { display: flex; justify-content: center; gap: 0.8rem; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.6rem 1.35rem; border-radius: 0.3rem;
+  font-size: 0.85rem; font-weight: 600; letter-spacing: 0.02em;
+  text-decoration: none; cursor: pointer; border: none; transition: all .18s ease;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #3b4f96; }
+.btn-outline { background: transparent; color: var(--accent); border: 1.5px solid var(--accent-mid); }
+.btn-outline:hover { border-color: var(--accent); background: var(--accent-light); }
+.btn svg { width: 15px; height: 15px; }
+
+/* SECTIONS */
+section { padding: 4.5rem 2rem; border-bottom: 1px solid var(--rule); }
+section:last-child { border-bottom: none; }
+.container { max-width: 860px; margin: 0 auto; }
+.container-wide { max-width: 1060px; margin: 0 auto; }
+.sec-label {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 0.6rem;
+}
+.sec-title {
+  font-family: var(--serif); font-size: 1.85rem; font-weight: 400; color: var(--ink);
+  margin-bottom: 1.5rem; line-height: 1.25;
+}
+p { color: var(--ink-2); line-height: 1.78; }
+p + p { margin-top: 0.9rem; }
+
+/* ABSTRACT */
+#abstract .container { max-width: 720px; }
+.abstract-text {
+  font-family: var(--serif); font-size: 1.1rem; line-height: 1.82;
+  color: var(--ink-2); border-left: 3px solid var(--accent-mid); padding-left: 1.5rem;
+}
+.abstract-text strong { color: var(--accent); font-weight: 600; }
+
+/* METHOD */
+#method { background: var(--bg-off); }
+.pipeline {
+  display: grid; grid-template-columns: 1fr 36px 1fr 36px 1fr;
+  align-items: center; gap: 0; margin-top: 2.5rem;
+}
+.stage {
+  background: var(--bg); border: 1.5px solid var(--rule);
+  border-radius: 0.5rem; padding: 1.5rem 1.2rem; text-align: center;
+  transition: border-color .2s; position: relative;
+}
+.stage:hover { border-color: var(--accent-mid); }
+.stage-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: 0.72rem; font-weight: 700; margin-bottom: 0.9rem;
+}
+.stage h3 { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; color: var(--ink); margin-bottom: 0.4rem; }
+.stage p { font-size: 0.82rem; line-height: 1.6; color: var(--ink-3); }
+.arrow { display: flex; align-items: center; justify-content: center; color: var(--accent-mid); }
+.arrow svg { width: 22px; }
+
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 2rem; }
+.detail-card {
+  background: var(--bg); border: 1px solid var(--rule); border-radius: 0.4rem;
+  padding: 1.2rem 1.3rem;
+}
+.detail-card h4 { font-size: 0.8rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+.detail-card p { font-size: 0.84rem; color: var(--ink-3); line-height: 1.6; }
+
+/* DEMO */
+.demo-tabs { display: flex; gap: 0.4rem; margin-bottom: 1.8rem; flex-wrap: wrap; }
+.tab-btn {
+  padding: 0.45rem 1rem; border-radius: 0.25rem; border: 1.5px solid var(--rule);
+  background: transparent; cursor: pointer; font-family: var(--sans);
+  font-size: 0.8rem; font-weight: 500; color: var(--ink-3); transition: all .15s;
+}
+.tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tab-btn:not(.active):hover { border-color: var(--accent-mid); color: var(--ink); }
+
+.demo-panel { display: none; }
+.demo-panel.active { display: block; }
+
+.demo-intent {
+  background: var(--accent-light); border: 1px solid var(--accent-mid);
+  border-radius: 0.4rem; padding: 1rem 1.2rem; margin-bottom: 1.4rem;
+  display: flex; align-items: flex-start; gap: 0.7rem;
+}
+.intent-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; color: var(--accent); text-transform: uppercase; flex-shrink: 0; margin-top: 0.1rem; }
+.intent-text { font-family: var(--mono); font-size: 0.84rem; color: var(--ink); line-height: 1.5; }
+
+.clusters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.7rem; }
+.cluster-chip {
+  background: var(--bg-off); border: 1px solid var(--rule); border-radius: 0.35rem;
+  padding: 0.7rem 0.9rem; display: flex; justify-content: space-between; align-items: center;
+  transition: border-color .15s;
+}
+.cluster-chip:hover { border-color: var(--accent-mid); }
+.cluster-name { font-size: 0.85rem; font-weight: 500; color: var(--ink); }
+.cluster-count { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-3); }
+.cluster-bar-wrap { margin-top: 0.35rem; height: 3px; background: var(--rule); border-radius: 2px; }
+.cluster-bar { height: 100%; background: var(--accent); border-radius: 2px; opacity: 0.5; }
+
+.comparison-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 0.5rem; }
+.comparison-col h4 { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); margin-bottom: 0.8rem; }
+.comparison-col h4 span { color: var(--accent); }
+
+/* SANKEY */
+#sankey { background: var(--bg-off); }
+#sankey-svg-wrap { overflow-x: auto; margin-top: 2rem; }
+#sankey-svg { display: block; margin: 0 auto; }
+
+/* EVAL */
+.rubric-table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; font-size: 0.88rem; }
+.rubric-table th { text-align: left; padding: 0.6rem 0.8rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); border-bottom: 2px solid var(--rule); }
+.rubric-table td { padding: 0.75rem 0.8rem; border-bottom: 1px solid var(--rule); color: var(--ink-2); vertical-align: top; }
+.rubric-table tr:last-child td { border-bottom: none; }
+.rubric-table td:first-child { font-weight: 600; color: var(--accent); font-family: var(--mono); font-size: 0.82rem; }
+.score-pills { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-top: 0.6rem; }
+.score-pill {
+  padding: 0.18rem 0.6rem; border-radius: 1rem; font-size: 0.72rem; font-weight: 600;
+  background: var(--rule); color: var(--ink-3);
+}
+.score-pill.fill { background: var(--accent); color: #fff; }
+
+/* BIBTEX */
+#bibtex { background: var(--bg-off); }
+.bibtex-block {
+  background: #1a1a2e; border-radius: 0.4rem; padding: 1.5rem 1.5rem;
+  font-family: var(--mono); font-size: 0.82rem; line-height: 1.65;
+  color: #c8cfef; overflow-x: auto; position: relative;
+}
+.bib-key { color: #7eb8f7; }
+.bib-field { color: #a0c8a0; }
+.bib-val { color: #f0c060; }
+.copy-btn {
+  position: absolute; top: 1rem; right: 1rem;
+  padding: 0.3rem 0.75rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+  color: #c8cfef; border-radius: 0.25rem; font-size: 0.72rem; font-weight: 500;
+  cursor: pointer; font-family: var(--sans); transition: background .15s;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.18); }
+
+/* FOOTER */
+footer {
+  padding: 2.5rem 2rem; text-align: center; border-top: 1px solid var(--rule);
+  font-size: 0.82rem; color: var(--ink-3);
+}
+
+@media (max-width: 700px) {
+  .pipeline { grid-template-columns: 1fr; }
+  .arrow { transform: rotate(90deg); }
+  .detail-grid, .comparison-wrap { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-brand">IAC</span>
+  <div class="nav-links">
+    <a href="#abstract">Abstract</a>
+    <a href="#method">Method</a>
+    <a href="#demo">Demo</a>
+    <a href="#sankey">Visualization</a>
+    <a href="#eval">Evaluation</a>
+    <a href="#bibtex">BibTeX</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">EMNLP 2025 · NLP</div>
+  <h1>Intent-<strong>Aligned</strong><br/>Clustering</h1>
+  <div class="hero-venue">Empirical Methods in Natural Language Processing</div>
+  <div class="authors">Kuan-Chih Wang &nbsp;·&nbsp; Chao-Ting Chen</div>
+  <div class="affil">GNITOAHC · 2025</div>
+  <div class="btn-group">
+    <a href="https://drive.google.com/file/d/1uwq5WUSDUBPusJDqkUsVndXqmHVCcaiT/view?usp=sharing" target="_blank" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+      Paper
+    </a>
+    <a href="https://github.com/GNITOAHC/intent-aligned-clustering" target="_blank" class="btn btn-outline">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.49.5.09.66-.22.66-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.16.58.67.48A10.01 10.01 0 0 0 22 12c0-5.52-4.48-10-10-10z"/></svg>
+      Code
+    </a>
+    <a href="#demo" class="btn btn-outline">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5,3 19,12 5,21"/></svg>
+      Demo
+    </a>
+  </div>
+</div>
+
+<!-- ABSTRACT -->
+<section id="abstract">
+  <div class="container">
+    <div class="sec-label">Abstract</div>
+    <p class="abstract-text">
+      Unsupervised text clustering often produces partitions dominated by lexical overlap.
+      Consequently, these methods default to grouping documents by subject matter, often obscuring
+      other critical dimensions—such as <strong>rhetorical style</strong>, <strong>ideological framing</strong>,
+      or <strong>argumentation structure</strong>—that are orthogonal to the topic.<br/><br/>
+      We address this limitation with <strong>IAC</strong> (Intent-Aligned Clustering), a novel framework
+      that transforms clustering from a passive exploratory task into an <em>inductive</em>, instruction-guided
+      process. Unlike zero-shot classification which relies on predefined labels, <strong>IAC</strong> leverages
+      the reasoning capabilities of Large Language Models to actively <em>discover</em> a classification schema
+      derived from the user's abstract intent.<br/><br/>
+      Experiments using a proxy evaluation protocol demonstrate that <strong>IAC</strong> effectively disentangles
+      user intent from dominant topical signals, significantly outperforming traditional methods in tasks
+      requiring the separation of style from content.
+    </p>
+  </div>
+</section>
+
+<!-- METHOD -->
+<section id="method">
+  <div class="container-wide">
+    <div class="sec-label">Method</div>
+    <div class="sec-title">A Three-Stage Pipeline</div>
+
+    <div class="pipeline">
+      <div class="stage">
+        <div class="stage-num">1</div>
+        <h3>Schema Induction</h3>
+        <p>LLM samples a subset of documents and derives a taxonomy of cluster labels aligned with the user's intent.</p>
+      </div>
+      <div class="arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+      <div class="stage">
+        <div class="stage-num">2</div>
+        <h3>Intent-Guided Assignment</h3>
+        <p>Each document is assigned to the best-matching cluster label using the LLM, conditioned on the inferred schema.</p>
+      </div>
+      <div class="arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+      <div class="stage">
+        <div class="stage-num">3</div>
+        <h3>Iterative Refinement</h3>
+        <p>Multiple rounds of re-assignment and label consolidation converge the schema toward stable, coherent clusters.</p>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-card">
+        <h4>Intent Conditioning</h4>
+        <p>The user provides a free-form natural language prompt describing the desired clustering dimension — topics, styles, sentiment, or any abstract attribute.</p>
+      </div>
+      <div class="detail-card">
+        <h4>Schema vs. Zero-Shot</h4>
+        <p>Unlike zero-shot classification, IAC does not require predefined labels. The LLM <em>discovers</em> the label set from data, guided only by the abstract intent.</p>
+      </div>
+      <div class="detail-card">
+        <h4>Fuzzy Label Matching</h4>
+        <p>A matching step normalizes synonymous labels across rounds (e.g. "Machine Learning" ↔ "ML"), preventing cluster fragmentation during iteration.</p>
+      </div>
+      <div class="detail-card">
+        <h4>Refinement Passes</h4>
+        <p>Every two rounds, the LLM is asked to consolidate and rename cluster labels for consistency, followed by another full re-assignment pass.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section id="demo">
+  <div class="container-wide">
+    <div class="sec-label">Examples</div>
+    <div class="sec-title">Clustering with Different Intents</div>
+    <p style="margin-bottom:1.8rem;">The same corpus can be partitioned in fundamentally different ways depending on the user's intent. Below are three examples on the 20 Newsgroups dataset.</p>
+
+    <div class="demo-tabs">
+      <button class="tab-btn active" onclick="showTab('t1',this)">By Topic</button>
+      <button class="tab-btn" onclick="showTab('t2',this)">By Domain</button>
+      <button class="tab-btn" onclick="showTab('t3',this)">Baseline Comparison</button>
+    </div>
+
+    <!-- Tab 1: By Topic -->
+    <div class="demo-panel active" id="t1">
+      <div class="demo-intent">
+        <span class="intent-label">Prompt</span>
+        <span class="intent-text">Group these newsgroup posts by their primary subject matter and topic area.</span>
+      </div>
+      <div class="clusters-grid" id="topic-clusters"></div>
+    </div>
+
+    <!-- Tab 2: By Domain -->
+    <div class="demo-panel" id="t2">
+      <div class="demo-intent">
+        <span class="intent-label">Prompt</span>
+        <span class="intent-text">Group these posts by the knowledge domain they belong to — e.g. science, politics, sports, technology, culture.</span>
+      </div>
+      <div class="clusters-grid" id="domain-clusters"></div>
+    </div>
+
+    <!-- Tab 3: Comparison -->
+    <div class="demo-panel" id="t3">
+      <div class="demo-intent">
+        <span class="intent-label">Prompt</span>
+        <span class="intent-text">Cluster articles by rhetorical stance and argumentative style, separating factual reporting from opinion and advocacy.</span>
+      </div>
+      <div class="comparison-wrap">
+        <div class="comparison-col">
+          <h4>K-Means Baseline <span>(Ignores intent)</span></h4>
+          <div class="clusters-grid" id="km-clusters"></div>
+        </div>
+        <div class="comparison-col">
+          <h4><span>IAC</span> — Intent-Aligned</h4>
+          <div class="clusters-grid" id="iac-clusters"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SANKEY -->
+<section id="sankey">
+  <div class="container-wide">
+    <div class="sec-label">Visualization</div>
+    <div class="sec-title">Cluster Evolution Across Rounds</div>
+    <p>The Sankey diagram below shows how documents migrate between clusters during iterative refinement on the 20 Newsgroups dataset. Each column is a round; each ribbon is a flow of documents.</p>
+    <div id="sankey-svg-wrap">
+      <svg id="sankey-svg" width="900" height="380"></svg>
+    </div>
+    <p style="font-size:0.8rem;color:var(--ink-3);margin-top:1rem;text-align:center;">
+      Documents stabilize across rounds as IAC converges on a coherent, intent-aligned schema.
+    </p>
+  </div>
+</section>
+
+<!-- EVALUATION -->
+<section id="eval">
+  <div class="container">
+    <div class="sec-label">Evaluation</div>
+    <div class="sec-title">LLM-as-a-Judge Rubric</div>
+    <p>We introduce an automated evaluation protocol using an LLM judge that scores clustering quality across five orthogonal dimensions.</p>
+
+    <table class="rubric-table">
+      <thead>
+        <tr><th>Dim.</th><th>Name</th><th>Description</th><th>Scale (0–5)</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A</td>
+          <td>Intent Alignment</td>
+          <td>Do clusters reflect the user-provided intent?</td>
+          <td><div class="score-pills" data-score="4"><span class="score-pill fill">0</span><span class="score-pill fill">1</span><span class="score-pill fill">2</span><span class="score-pill fill">3</span><span class="score-pill fill">4</span><span class="score-pill">5</span></div></td>
+        </tr>
+        <tr>
+          <td>B</td>
+          <td>Intra-cluster Coherence</td>
+          <td>Are items within a cluster semantically consistent?</td>
+          <td><div class="score-pills" data-score="4"><span class="score-pill fill">0</span><span class="score-pill fill">1</span><span class="score-pill fill">2</span><span class="score-pill fill">3</span><span class="score-pill fill">4</span><span class="score-pill">5</span></div></td>
+        </tr>
+        <tr>
+          <td>C</td>
+          <td>Inter-cluster Distinctness</td>
+          <td>Are clusters meaningfully different from each other?</td>
+          <td><div class="score-pills" data-score="3"><span class="score-pill fill">0</span><span class="score-pill fill">1</span><span class="score-pill fill">2</span><span class="score-pill fill">3</span><span class="score-pill">4</span><span class="score-pill">5</span></div></td>
+        </tr>
+        <tr>
+          <td>D</td>
+          <td>Label Quality</td>
+          <td>Are cluster labels accurate, concise, and informative?</td>
+          <td><div class="score-pills" data-score="4"><span class="score-pill fill">0</span><span class="score-pill fill">1</span><span class="score-pill fill">2</span><span class="score-pill fill">3</span><span class="score-pill fill">4</span><span class="score-pill">5</span></div></td>
+        </tr>
+        <tr>
+          <td>E</td>
+          <td>Coverage &amp; Usefulness</td>
+          <td>Do clusters provide useful structure for downstream reasoning?</td>
+          <td><div class="score-pills" data-score="4"><span class="score-pill fill">0</span><span class="score-pill fill">1</span><span class="score-pill fill">2</span><span class="score-pill fill">3</span><span class="score-pill fill">4</span><span class="score-pill">5</span></div></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p style="margin-top:1.2rem; font-size:0.87rem; color:var(--ink-3);">
+      Final score: <code style="font-family:var(--mono); font-size:0.82rem; background:var(--bg-off); padding:0.2rem 0.5rem; border-radius:0.2rem;">FinalScore = 0.2×A + 0.2×B + 0.2×C + 0.2×D + 0.2×E</code> — weights are adjustable per task.
+    </p>
+  </div>
+</section>
+
+<!-- BIBTEX -->
+<section id="bibtex">
+  <div class="container">
+    <div class="sec-label">Citation</div>
+    <div class="sec-title">BibTeX</div>
+    <div class="bibtex-block" id="bib-block">
+      <button class="copy-btn" onclick="copyBib()">Copy</button>
+<span class="bib-key">@inproceedings</span>{<span class="bib-val">wang2025iac</span>,<br/>
+&nbsp;&nbsp;<span class="bib-field">title</span>     = {<span class="bib-val">Intent-Aligned Clustering</span>},<br/>
+&nbsp;&nbsp;<span class="bib-field">author</span>    = {<span class="bib-val">Wang, Kuan-Chih and Chen, Chao-Ting</span>},<br/>
+&nbsp;&nbsp;<span class="bib-field">booktitle</span> = {<span class="bib-val">Proceedings of EMNLP</span>},<br/>
+&nbsp;&nbsp;<span class="bib-field">year</span>      = {<span class="bib-val">2025</span>},<br/>
+&nbsp;&nbsp;<span class="bib-field">url</span>       = {<span class="bib-val">https://github.com/GNITOAHC/intent-aligned-clustering</span>}<br/>
+}
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Intent-Aligned Clustering &nbsp;·&nbsp; Kuan-Chih Wang, Chao-Ting Chen &nbsp;·&nbsp; EMNLP 2025</p>
+</footer>
+
+<script>
+// ---- TABS ----
+function showTab(id, btn) {
+  document.querySelectorAll('.demo-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ---- CLUSTER DATA ----
+const topicClusters = [
+  { name: 'Cybersecurity', n: 594 }, { name: 'Computer Hardware', n: 573 },
+  { name: 'Automobiles', n: 594 }, { name: 'Baseball', n: 597 },
+  { name: 'Ice Hockey', n: 599 }, { name: 'Computer Graphics', n: 591 },
+  { name: 'Medicine & Health', n: 594 }, { name: 'Space & Astronomy', n: 593 },
+  { name: 'Religion', n: 598 }, { name: 'Gun Policy', n: 546 },
+  { name: 'Middle East Politics', n: 564 }, { name: 'Electronics', n: 593 },
+];
+const domainClusters = [
+  { name: 'Technology', n: 1180 }, { name: 'Sports', n: 1196 },
+  { name: 'Science', n: 1187 }, { name: 'Politics', n: 1110 },
+  { name: 'Religion & Culture', n: 598 }, { name: 'Media & Entertainment', n: 165 },
+];
+const kmClusters = [
+  { name: 'Cluster 1', n: 1204 }, { name: 'Cluster 2', n: 987 },
+  { name: 'Cluster 3', n: 834 }, { name: 'Cluster 4', n: 721 },
+  { name: 'Cluster 5', n: 690 },
+];
+const iacClusters = [
+  { name: 'Factual Reporting', n: 1380 }, { name: 'Technical Discussion', n: 952 },
+  { name: 'Personal Opinion', n: 867 }, { name: 'Advocacy & Argument', n: 637 },
+  { name: 'Narrative & Story', n: 600 },
+];
+
+function maxN(arr) { return Math.max(...arr.map(c => c.n)); }
+function renderClusters(containerId, data) {
+  const el = document.getElementById(containerId);
+  const m = maxN(data);
+  el.innerHTML = data.map(c => `
+    <div class="cluster-chip">
+      <div>
+        <div class="cluster-name">${c.name}</div>
+        <div class="cluster-bar-wrap"><div class="cluster-bar" style="width:${(c.n/m*100).toFixed(0)}%"></div></div>
+      </div>
+      <div class="cluster-count">${c.n}</div>
+    </div>`).join('');
+}
+renderClusters('topic-clusters', topicClusters);
+renderClusters('domain-clusters', domainClusters);
+renderClusters('km-clusters', kmClusters);
+renderClusters('iac-clusters', iacClusters);
+
+// ---- BIBTEX COPY ----
+function copyBib() {
+  const text = `@inproceedings{wang2025iac,
+  title     = {Intent-Aligned Clustering},
+  author    = {Wang, Kuan-Chih and Chen, Chao-Ting},
+  booktitle = {Proceedings of EMNLP},
+  year      = {2025},
+  url       = {https://github.com/GNITOAHC/intent-aligned-clustering}
+}`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+
+// ---- SANKEY ----
+(function drawSankey() {
+  const svg = document.getElementById('sankey-svg');
+  const W = 900, H = 380;
+  const PAD = 40, COL_W = 16, GAP = 8;
+
+  // Rounds: Initial → Round 1 → Round 2 → Final
+  const rounds = [
+    {
+      label: 'Initial',
+      nodes: [
+        { name: 'Hardware', v: 580 }, { name: 'Politics', v: 160 },
+        { name: 'Technology', v: 120 }, { name: 'Media & Ent.', v: 100 },
+        { name: 'Other', v: 476 },
+      ]
+    },
+    {
+      label: 'Round 1',
+      nodes: [
+        { name: 'Hardware', v: 480 }, { name: 'Politics', v: 250 },
+        { name: 'Technology', v: 200 }, { name: 'Religion', v: 160 },
+        { name: 'Sports', v: 170 }, { name: 'Health', v: 100 },
+        { name: 'Other', v: 76 },
+      ]
+    },
+    {
+      label: 'Round 2',
+      nodes: [
+        { name: 'Hardware', v: 420 }, { name: 'Politics', v: 280 },
+        { name: 'Technology', v: 230 }, { name: 'Religion', v: 180 },
+        { name: 'Sports', v: 200 }, { name: 'Health', v: 106 },
+        { name: 'Media & Ent.', v: 20 },
+      ]
+    },
+    {
+      label: 'Final',
+      nodes: [
+        { name: 'Hardware', v: 415 }, { name: 'Politics', v: 290 },
+        { name: 'Technology', v: 235 }, { name: 'Religion', v: 185 },
+        { name: 'Sports', v: 205 }, { name: 'Health', v: 106 },
+      ]
+    },
+  ];
+
+  const COLORS = {
+    'Hardware': '#4a5fa8', 'Politics': '#a85f4a', 'Technology': '#4a8f6a',
+    'Religion': '#8f6a4a', 'Sports': '#4a8f8f', 'Health': '#8f4a8f',
+    'Media & Ent.': '#8f8f4a', 'Other': '#a0a0bc',
+  };
+
+  const totalDocs = 1436;
+  const cols = rounds.length;
+  const colPositions = rounds.map((_, i) => PAD + (i / (cols - 1)) * (W - PAD * 2));
+
+  // Compute node positions
+  rounds.forEach((round, ri) => {
+    const cx = colPositions[ri];
+    const total = round.nodes.reduce((s, n) => s + n.v, 0);
+    const usableH = H - PAD * 2;
+    const gapTotal = GAP * (round.nodes.length - 1);
+    const barH = usableH - gapTotal;
+    let y = PAD;
+    round.nodes.forEach(node => {
+      node.h = (node.v / total) * barH;
+      node.x = cx - COL_W / 2;
+      node.y = y;
+      node.cx = cx;
+      y += node.h + GAP;
+    });
+  });
+
+  let svgContent = '';
+
+  // Draw flow ribbons between consecutive rounds
+  for (let ri = 0; ri < rounds.length - 1; ri++) {
+    const left = rounds[ri], right = rounds[ri + 1];
+    left.nodes.forEach(ln => {
+      right.nodes.forEach(rn => {
+        const sharedName = ln.name === rn.name ? ln.name : (
+          (ln.name === 'Other' || rn.name === 'Other') ? 'Other' : null
+        );
+        if (!sharedName) return;
+        // Approximate overlap
+        const overlap = Math.min(ln.v, rn.v) * 0.85;
+        const ratio = overlap / ln.v;
+        const h = ln.h * ratio;
+
+        const x1 = ln.cx + COL_W / 2;
+        const y1 = ln.y + (ln.h - h) / 2;
+        const x2 = rn.cx - COL_W / 2;
+        const y2 = rn.y + (rn.h - rn.h * ratio) / 2;
+        const mx = (x1 + x2) / 2;
+
+        const color = COLORS[ln.name] || '#aaa';
+        svgContent += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2} L${x2},${y2+rn.h*ratio} C${mx},${y2+rn.h*ratio} ${mx},${y1+h} ${x1},${y1+h} Z" fill="${color}" opacity="0.15"/>`;
+      });
+    });
+  }
+
+  // Draw node bars
+  rounds.forEach((round, ri) => {
+    round.nodes.forEach(node => {
+      const color = COLORS[node.name] || '#aaa';
+      svgContent += `<rect x="${node.x}" y="${node.y}" width="${COL_W}" height="${node.h}" fill="${color}" rx="2"/>`;
+      // Label (left or right of bar)
+      const anchor = ri === rounds.length - 1 ? 'start' : ri === 0 ? 'end' : 'middle';
+      const lx = ri === 0 ? node.x - 6 : ri === rounds.length - 1 ? node.x + COL_W + 6 : node.cx;
+      const ly = node.y + node.h / 2 + 4;
+      if (node.h > 12) {
+        svgContent += `<text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="10" fill="#3d3d5c" font-family="Plus Jakarta Sans, sans-serif">${node.name}</text>`;
+      }
+    });
+  });
+
+  // Column labels
+  rounds.forEach((round, ri) => {
+    svgContent += `<text x="${colPositions[ri]}" y="${H - 6}" text-anchor="middle" font-size="10" font-weight="600" fill="#7070a0" font-family="Plus Jakarta Sans, sans-serif" letter-spacing="0.05em">${round.label.toUpperCase()}</text>`;
+  });
+
+  svg.innerHTML = svgContent;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+})();
+</script>
+</body>
+</html>
